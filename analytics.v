@@ -532,6 +532,9 @@ pub fn (mut a AnalyticsManager) trigger_flush() {
 fn send_worker(mut mgr AnalyticsManager, batch []AnalyticsEvent, count int, url string, key string) {
 	payload := build_batch_json(batch)
 	ok := send_http_post(url, key, payload)
+	if mgr.has_exited {
+		return
+	}
 	mgr.mu.lock()
 	if ok {
 		if mgr.queue.len >= count {
@@ -560,11 +563,9 @@ pub fn (mut a AnalyticsManager) flush_sync() {
 	payload := build_batch_json(batch)
 	$if emscripten ? {
 		send_web_event(url, key, payload)
-	} $else $if android {
-		spawn send_worker(mut a, batch, count, url, key)
 	} $else {
 		ok := send_http_post(url, key, payload)
-		if ok {
+		if ok && !a.has_exited {
 			a.mu.lock()
 			if a.queue.len >= count {
 				a.queue.delete_many(0, count)
