@@ -1,6 +1,6 @@
 module analytics
 
-$if !android {
+$if !android && !ios {
 import net.http
 
 fn send_desktop_http_post(url string, api_key string, json_body string) bool {

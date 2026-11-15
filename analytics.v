@@ -524,6 +524,15 @@ pub fn (mut a AnalyticsManager) trigger_flush() {
 		}
 		a.is_sending = false
 		a.mu.unlock()
+	} $else $if ios {
+		payload := build_batch_json(batch)
+		send_ios_http_post_async(url, key, payload)
+		a.mu.lock()
+		if a.queue.len >= count {
+			a.queue.delete_many(0, count)
+		}
+		a.is_sending = false
+		a.mu.unlock()
 	} $else {
 		spawn send_worker(mut a, batch, count, url, key)
 	}
@@ -616,6 +625,8 @@ pub fn (mut a AnalyticsManager) on_app_exit() {
 fn send_http_post(url string, api_key string, json_body string) bool {
 	$if android {
 		return send_android_http_post(url, api_key, json_body)
+	} $else $if ios {
+		return send_ios_http_post(url, api_key, json_body)
 	} $else {
 		return send_desktop_http_post(url, api_key, json_body)
 	}
