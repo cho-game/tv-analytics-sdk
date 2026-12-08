@@ -99,8 +99,9 @@ const default_analytics = &AnalyticsManager{}
 // Config allows supplying server_url and api_key programmatically.
 pub struct Config {
 pub:
-	server_url string
-	api_key    string
+	server_url  string
+	api_key     string
+	app_version string // e.g. app.version from an embedded velo.toml; empty = auto-detect
 }
 
 // get returns the shared AnalyticsManager singleton.
@@ -317,7 +318,13 @@ pub fn (mut a AnalyticsManager) init(mut store core.Store, cfg ...Config) {
 
 	// 3. Platform & App Version
 	plat := current_platform()
-	mut ver := read_velo_toml_setting('app.version')
+	mut ver := if cfg.len > 0 { cfg[0].app_version } else { '' }
+	if ver == '' {
+		ver = os.getenv('ANALYTICS_APP_VERSION')
+	}
+	if ver == '' {
+		ver = read_velo_toml_setting('app.version')
+	}
 	if ver == '' {
 		ver = '1.0.0'
 	}

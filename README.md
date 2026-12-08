@@ -61,6 +61,8 @@ Module tìm kiếm `server_url` và `api_key` theo thứ tự ưu tiên sau:
 3. Giá trị đã lưu trong `core.Store` (`'analytics_server_url'`, `'analytics_api_key'`)
 4. Cấu hình trong file `velo.toml` tại thư mục gốc dự án (cho Desktop)
 
+`app_version` được lấy theo thứ tự: `Config.app_version` → biến môi trường `ANALYTICS_APP_VERSION` → `[app] version` trong `velo.toml` (Desktop) → `'1.0.0'`.
+
 ### Cấu hình trong `velo.toml`
 
 ```toml
@@ -89,8 +91,9 @@ pub fn init_analytics(mut store core.Store) {
 		return
 	}
 	analytics.init(mut store, analytics.Config{
-		server_url: doc.value('analytics.server_url').string()
-		api_key:    doc.value('analytics.api_key').string()
+		server_url:  doc.value('analytics.server_url').string()
+		api_key:     doc.value('analytics.api_key').string()
+		app_version: doc.value('app.version').string() // tự động theo [app] version
 	})
 }
 ```
